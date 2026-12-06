@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jerry Bakery · Cổng thông tin</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#4a2a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jerry">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+  html,body{margin:0;height:100%;background:#4a2a1a;overflow:hidden}
+  iframe{border:0;width:100%;height:100%;display:block;background:#fbf8f4}
+  #cho{position:fixed;inset:0;display:grid;place-items:center;background:#4a2a1a;color:#f7d9a6;font:600 15px system-ui,sans-serif;text-align:center;z-index:2}
+  #cho img{width:84px;height:84px;border-radius:20px;display:block;margin:0 auto 14px}
+  #loi{padding:24px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="cho"><div><img src="icons/icon-192.png" alt=""><span id="chu">JERRY BAKERY · đang mở…</span></div></div>
+<iframe id="f" title="Jerry Bakery" allow="clipboard-write"></iframe>
+<script>
+/* ====== CHỈ CẦN SỬA DÒNG NÀY: dán link Apps Script (kết thúc bằng /exec) ====== */
+var APP_URL = 'DÁN_LINK_APPS_SCRIPT_VÀO_ĐÂY';
+/* =============================================================================== */
+(function () {
+  var KEY = 'jerry_dang_nhap', f = document.getElementById('f'), cho = document.getElementById('cho');
+  if (APP_URL.indexOf('https://') !== 0) {
+    document.getElementById('chu').innerHTML = '<div id="loi">Chưa gắn link Apps Script.<br>Mở file index.html, sửa dòng APP_URL.</div>';
+    return;
+  }
+  f.src = APP_URL;
+  f.addEventListener('load', function () { setTimeout(function () { cho.style.display = 'none'; }, 250); });
+  setTimeout(function () { cho.style.display = 'none'; }, 8000);
+
+  /* Nhận tin từ app bên trong: giữ đăng nhập 30 ngày + số thông báo trên biểu tượng */
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || !d.jerry || !/googleusercontent\.com$|google\.com$/.test(new URL(e.origin).hostname)) return;
+    if (d.jerry === 'hoi') {
+      var t = ''; try { t = localStorage.getItem(KEY) || ''; } catch (x) {}
+      if (e.source) e.source.postMessage({ jerry: 'token', t: t }, '*');
+    } else if (d.jerry === 'luu') {
+      try { if (d.t) localStorage.setItem(KEY, d.t); else localStorage.removeItem(KEY); } catch (x) {}
+    } else if (d.jerry === 'badge') {
+      try { if (navigator.setAppBadge) { if (d.n > 0) navigator.setAppBadge(d.n); else navigator.clearAppBadge(); } } catch (x) {}
+    }
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
